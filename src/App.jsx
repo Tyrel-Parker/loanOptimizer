@@ -514,7 +514,18 @@ function App() {
   }, [activeScenarioId, calculateEndDate, calculateTermFromEndDate]);
   
   // Handle importing scenarios from a file
-  const handleImportScenarios = (importedData) => {
+  const handleImportScenarios = (importedData, mode = 'replace') => {
+    if (mode === 'merge') {
+      // Append imported scenarios, giving them fresh IDs so nothing collides
+      const stamp = Date.now();
+      const added = importedData.scenarios.map((scenario, i) => ({
+        ...scenario,
+        id: stamp + i * 1000,
+        loans: (scenario.loans || []).map((loan, j) => ({ ...loan, id: stamp + i * 1000 + j + 1 }))
+      }));
+      setScenarios(prev => [...prev, ...added]);
+      return;
+    }
     setScenarios(importedData.scenarios);
     // If the imported activeScenarioId is valid, use it, otherwise default to ALL_SCENARIO
     const validScenarioId = importedData.activeScenarioId === ALL_SCENARIO_ID || 

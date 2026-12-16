@@ -25,3 +25,6 @@ dist-ssr
 
 # Exported data
 data
+
+# Personal import files (private financial data)
+personal
